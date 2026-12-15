@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050b25">
+<title>TECH PLAY GAMES | Turbo Racing</title>
+<style>
+:root{--bg:#050b25;--panel:#0a1838;--cyan:#00eaff;--blue:#087cff;--red:#ff4545}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#f5f8ff;font-family:Arial,Helvetica,sans-serif;touch-action:none}
+button{border:1px solid #ffffff55;border-radius:12px;padding:12px 16px;color:white;background:linear-gradient(135deg,#087cff,#00bce8);font-weight:900;font-size:14px;box-shadow:0 4px 12px #0006;touch-action:manipulation}
+button:active{filter:brightness(1.25);transform:scale(.98)}
+#app{height:100dvh;display:flex;flex-direction:column}
+header{height:44px;flex:none;display:flex;align-items:center;justify-content:center;background:#040a20;border-bottom:1px solid #087cff88;color:var(--cyan);font-size:16px;font-weight:1000;letter-spacing:1.8px;text-shadow:0 0 14px #00bfff88}
+.screen{display:none;flex:1;min-height:0}
+.screen.active{display:flex}
+#home,#tutorial,#difficulty{align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at 50% 15%,#16417d,#07132f 57%,#030817)}
+.card{width:min(540px,100%);max-height:100%;overflow:auto;padding:24px 20px;border:1px solid #168bff;border-radius:22px;background:#07132fee;box-shadow:0 20px 60px #0009;text-align:center}
+.brand{font-size:11px;letter-spacing:4px;color:#c6eaff;font-weight:900}
+h1{font-size:clamp(36px,9vw,64px);line-height:.95;margin:13px 0;color:white;font-style:italic;text-shadow:0 4px 0 #07518c,0 0 22px #00aaff88}
+h1 span{color:var(--cyan)}
+.sub{color:#b8cbea;line-height:1.5;font-size:14px}
+.menuBtns{display:grid;gap:11px;margin-top:22px}
+.menuBtns button{min-height:52px;font-size:15px}
+.secondary{background:#142c4c;border-color:#4a83b8}
+.small{font-size:12px;color:#9db8d8;line-height:1.5}
+#game{position:relative;flex-direction:column}
+#views{display:flex;flex-direction:column;flex:1;min-height:0}
+.view{position:relative;flex:1;min-height:0;overflow:hidden;background:#176b39}
+canvas{display:block;width:100%;height:100%}
+.divider{height:4px;flex:none;background:linear-gradient(90deg,#087cff,#00eaff,#087cff);box-shadow:0 0 12px #00dfff99;z-index:2}
+.tag{position:absolute;top:7px;left:9px;padding:5px 9px;border-radius:8px;background:#07111ddd;font-size:10px;font-weight:900;letter-spacing:1px;pointer-events:none}
+.tag.red{color:#ff7777;border:1px solid #ff454577}.tag.blue{color:#78c5ff;border:1px solid #39a7ff77}.tag.gold{color:#ffe18b;border:1px solid #ffe18b88}
+.stats{position:absolute;right:9px;top:7px;padding:5px 8px;border-radius:8px;background:#07111ddd;font-size:10px;font-weight:900;color:white;pointer-events:none}
+.controls{position:absolute;inset:0;pointer-events:none}
+.joy{position:absolute;left:12px;width:94px;height:94px;border-radius:50%;background:#07111d88;border:2px solid #ffffff99;box-shadow:0 4px 16px #0008;display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:none}
+#joy1{top:calc(25% - 47px)}#joy2{top:calc(75% - 47px)}
+.knob{width:40px;height:40px;border-radius:50%;background:linear-gradient(145deg,#e6f3ff,#536b80);border:2px solid white;box-shadow:0 3px 8px #0009;pointer-events:none}
+.actions{position:absolute;right:10px;display:flex;flex-direction:column;gap:7px;pointer-events:auto}
+#act1{top:calc(25% - 43px)}#act2{top:calc(75% - 43px)}
+.action{width:67px;height:38px;padding:4px;font-size:10px;font-weight:1000}
+.nitro{background:linear-gradient(135deg,#ed8518,#bb2b1b);border-color:#ffc06a}
+.brake{background:linear-gradient(135deg,#48515d,#202a35)}
+#gameFooter{height:39px;flex:none;display:flex;align-items:center;justify-content:space-around;background:#08172a;border-top:1px solid #24445c;color:#c8d8e6;font-size:10px;gap:5px}
+#gameFooter button{padding:7px 11px;font-size:11px}
+#toast{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);padding:13px 19px;background:#07111df2;border:1px solid var(--cyan);border-radius:13px;font-weight:1000;text-align:center;display:none;white-space:nowrap;box-shadow:0 0 25px #00dfff66;max-width:90%;white-space:normal}
+.tutorialList{text-align:left;color:#d8e9ff;line-height:1.65;font-size:14px;padding-left:22px}
+.difficultyBtns{display:grid;gap:10px;margin:18px 0}
+.difficultyBtns button{min-height:48px}
+#botCanvas{height:190px;width:100%;border-radius:12px;background:#176b39;margin:12px 0}
+@media(max-height:560px){header{height:34px;font-size:13px}.card{padding:15px}.joy{width:76px;height:76px}.knob{width:33px;height:33px}.action{height:31px;width:58px;font-size:9px}#act1{top:calc(25% - 36px)}#act2{top:calc(75% - 36px)}#gameFooter{height:31px}}
+@media(min-width:800px){.joy{width:108px;height:108px}.knob{width:46px;height:46px}.action{width:78px;height:43px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>⚡ TECH PLAY GAMES · TURBO RACING ⚡</header>
+
+<section id="home" class="screen active">
+ <div class="card">
+  <div class="brand">TECH PLAY GAMES PRESENTS</div>
+  <h1>TURBO <span>RACING</span></h1>
+  <p class="sub">Two players. One race. One champion.<br>Choose how you want to play.</p>
+  <div class="menuBtns">
+   <button id="howBtn">📘 HOW TO PLAY</button>
+   <button id="botBtn">🤖 PLAY WITH BOT</button>
+   <button id="friendBtn">🏁 2 PLAYER WITH FRIEND</button>
+  </div>
+  <p class="small">Made for TPG · Mobile and desktop controls</p>
+ </div>
+</section>
+
+<section id="tutorial" class="screen">
+ <div class="card">
+  <div class="brand">RACING SCHOOL</div><h1 style="font-size:38px">HOW TO <span>PLAY</span></h1>
+  <canvas id="botCanvas" width="500" height="190"></canvas>
+  <ol class="tutorialList">
+   <li><b>Steer:</b> Move your virtual joystick left or right to guide your car.</li>
+   <li><b>Accelerate:</b> Push the joystick upward to speed up. The car also rolls forward automatically.</li>
+   <li><b>Nitro:</b> Hold the orange NITRO button for a temporary speed boost. Nitro refills over time.</li>
+   <li><b>Brake:</b> Hold BRAKE to slow down.</li>
+   <li><b>Win:</b> Reach the finish distance before your opponent. In Bot mode, race against the computer.</li>
+  </ol>
+  <p class="small">Friend mode uses two separate horizontal split-screen views. Each player has their own joystick, nitro and brake.</p>
+  <div class="menuBtns"><button id="tutorialBot">🤖 PLAY WITH BOT</button><button id="tutorialFriend">🏁 2 PLAYER WITH FRIEND</button><button class="secondary" data-home>← BACK TO MENU</button></div>
+ </div>
+</section>
+
+<section id="difficulty" class="screen">
+ <div class="card">
+  <div class="brand">CHOOSE YOUR OPPONENT</div><h1 style="font-size:42px">BOT <span>LEVEL</span></h1>
+  <p class="sub">Select the difficulty before starting your race.</p>
+  <div class="difficultyBtns">
+   <button data-difficulty="easy">🟢 EASY — Beginner bot</button>
+   <button data-difficulty="medium">🟡 MEDIUM — Skilled bot</button>
+   <button data-difficulty="hard">🔴 HARD — Pro bot</button>
+  </div>
+  <p id="difficultyNote" class="small">Choose a level to start the race.</p>
+  <button class="secondary" data-home>← BACK TO MENU</button>
+ </div>
+</section>
+
+<section id="game" class="screen">
+ <div id="views">
+  <section class="view" id="view1"><canvas id="canvas1"></canvas><div class="tag red" id="tag1">PLAYER 1 · RED</div><div class="stats" id="stats1">0 m · 0 km/h</div></section>
+  <div class="divider" id="splitDivider"></div>
+  <section class="view" id="view2"><canvas id="canvas2"></canvas><div class="tag blue" id="tag2">PLAYER 2 · BLUE</div><div class="stats" id="stats2">0 m · 0 km/h</div></section>
+ </div>
+ <div class="controls" id="controls">
+  <div class="joy" id="joy1" aria-label="Player 1 joystick"><div class="knob"></div></div>
+  <div class="joy" id="joy2" aria-label="Player 2 joystick"><div class="knob"></div></div>
+  <div class="actions" id="act1"><button class="action nitro" data-p="0" data-a="nitro">⚡ NITRO</button><button class="action brake" data-p="0" data-a="brake">BRAKE</button></div>
+  <div class="actions" id="act2"><button class="action nitro" data-p="1" data-a="nitro">⚡ NITRO</button><button class="action brake" data-p="1" data-a="brake">BRAKE</button></div>
+ </div>
+ <div id="toast"></div>
+</section>
+<footer id="gameFooter" style="display:none"><span>JOYSTICK: STEER / THROTTLE</span><span>⚡ NITRO</span><span>BRAKE</span><button id="restart">RESTART</button><button id="exit" class="secondary">MENU</button></footer>
+</div>
+
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const FINISH=1600;
+let mode="friend",difficulty="medium",running=false,finished=false,last=0,botThink=0;
+const players=[
+ {distance:0,speed:0,lane:.34,color:"#f23838",light:"#ffaaaa",fuel:100,steer:0},
+ {distance:0,speed:0,lane:.66,color:"#238cf0",light:"#b4e0ff",fuel:100,steer:0}
+];
+const input=[{x:0,y:0,nitro:false,brake:false},{x:0,y:0,nitro:false,brake:false}];
+const keys={};
+const views=[$("view1"),$("view2")],canvases=[$("canvas1"),$("canvas2")],ctx=canvases.map(c=>c.getContext("2d"));
+let botInput={x:0,y:-.4,nitro:false,brake:false};
+function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active")}
+function resize(){canvases.forEach((c,i)=>{const r=views[i].getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);c.width=Math.max(1,Math.round(r.width*dpr));c.height=Math.max(1,Math.round(r.height*dpr));ctx[i].setTransform(dpr,0,0,dpr,0,0)})}
+window.addEventListener("resize",resize);
+function rr(c,x,y,w,h,r,fill,stroke){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.stroke()}}
+function tree(c,x,y,s){c.fillStyle="#0a3925";c.beginPath();c.arc(x+2,y+3,s,0,7);c.fill();c.fillStyle="#218b4c";c.beginPath();c.arc(x,y,s,0,7);c.fill();c.fillStyle="#42b969";c.beginPath();c.arc(x-s*.2,y-s*.25,s*.48,0,7);c.fill()}
+function drawCar(c,x,y,p,i){
+ c.save();c.translate(x,y);rr(c,-14,4,28,49,7,"#0008");
+ rr(c,-17,9,7,14,3,"#080b10");rr(c,10,9,7,14,3,"#080b10");rr(c,-17,34,7,13,3,"#080b10");rr(c,10,34,7,13,3,"#080b10");
+ const g=c.createLinearGradient(-14,0,14,0);g.addColorStop(0,"#171c24");g.addColorStop(.25,p.color);g.addColorStop(.8,p.light);g.addColorStop(1,p.color);
+ rr(c,-13,0,26,51,7,g,"#ffffffaa");rr(c,-9,10,18,12,4,"#a8e7f5");rr(c,-9,29,18,9,3,"#15334a");
+ c.fillStyle="#fff5b0";c.fillRect(-10,2,6,4);c.fillRect(4,2,6,4);
+ const a=mode==="bot"&&i===1?botInput:input[i];
+ if(a.nitro&&p.fuel>0){c.fillStyle="#ffb52e";c.beginPath();c.moveTo(-6,50);c.lineTo(0,67+Math.random()*5);c.lineTo(6,50);c.fill();c.fillStyle="#fff";c.fillRect(-2,50,4,10)}
+ c.restore()
+}
+function draw(i){
+ const c=ctx[i],canvas=canvases[i],w=canvas.clientWidth,h=canvas.clientHeight,p=players[i];
+ c.clearRect(0,0,w,h);c.fillStyle="#176b39";c.fillRect(0,0,w,h);
+ const roadW=Math.min(w*.78,520),rx=(w-roadW)/2;
+ for(let y=-30+(p.distance*3%64);y<h+30;y+=64){tree(c,rx-22,y,9);tree(c,rx+roadW+22,y+20,9)}
+ c.fillStyle="#292f36";c.fillRect(rx,0,roadW,h);c.fillStyle="#e9e9e9";c.fillRect(rx,0,6,h);c.fillRect(rx+roadW-6,0,6,h);
+ let off=(p.distance*4)%44;for(let y=-44+off;y<h;y+=44){c.fillStyle="#e34d42";c.fillRect(rx,y,6,22);c.fillRect(rx+roadW-6,y,6,22)}
+ c.strokeStyle="#f4e6a1";c.lineWidth=4;c.setLineDash([27,24]);c.lineDashOffset=-(p.distance*5)%51;c.beginPath();c.moveTo(w/2,0);c.lineTo(w/2,h);c.stroke();c.setLineDash([]);
+ const remain=FINISH-p.distance;
+ if(remain<220){const fy=h*.18+(220-remain)*1.3;if(fy>-30&&fy<h+30){for(let x=rx+7;x<rx+roadW-7;x+=16){c.fillStyle=(Math.floor((x-rx)/16)%2)?"#111":"#fff";c.fillRect(x,fy,16,11);c.fillStyle=(Math.floor((x-rx)/16)%2)?"#fff":"#111";c.fillRect(x,fy+11,16,11)}}}
+ drawCar(c,rx+p.lane*roadW,h*.72,p,i);
+ c.fillStyle="#07111dcc";rr(c,rx+10,h-29,roadW-20,20,6,"#07111dcc");c.fillStyle="#fff";c.font="bold 10px Arial";c.textAlign="left";c.fillText(Math.floor(p.distance)+" m",rx+18,h-15);c.textAlign="right";c.fillText(Math.round(p.speed*18)+" km/h",rx+roadW-18,h-15);
+ c.fillStyle="#07111dcc";rr(c,w-91,28,78,8,4,"#07111dcc");rr(c,w-91,28,78*p.fuel/100,8,4,"#ff9a24");
+}
+function setBot(){
+ const p=players[1],gap=players[0].distance-p.distance;
+ const steering=gap>45?-.2:gap< -45?.2:Math.sin(p.distance/140)*.12;
+ botInput.x=steering;botInput.y=-.5;botInput.nitro=false;botInput.brake=false;
+ if(difficulty==="easy"){botInput.x*=.65;botInput.y=-.25}
+ if(difficulty==="medium"){botInput.nitro=p.fuel>45&&Math.random()<.012}
+ if(difficulty==="hard"){botInput.x=steering*.65;botInput.nitro=p.fuel>20&&Math.random()<.045;botInput.y=-.8}
+}
+function update(dt){
+ if(!running||finished)return;
+ if(mode==="bot")setBot();
+ players.forEach((p,i)=>{
+  const a=(mode==="bot"&&i===1)?botInput:input[i];
+  const up=keys[i===0?"w":"arrowup"],down=keys[i===0?"s":"arrowdown"],left=keys[i===0?"a":"arrowleft"],right=keys[i===0?"d":"arrowright"];
+  const nitro=a.nitro||(mode==="friend"&&i===1?keys.enter:keys.shift);
+  const brake=a.brake||down,throttle=a.y<-.18||up;
+  let target=throttle?5.8:4;
+  if(mode==="bot"&&i===1){target=difficulty==="easy"?3.7:difficulty==="medium"?4.7:5.7}
+  if(nitro&&p.fuel>0){target+=3;p.fuel=Math.max(0,p.fuel-25*dt)}else p.fuel=Math.min(100,p.fuel+8*dt);
+  if(brake)target=.7;
+  p.speed+=(target-p.speed)*Math.min(1,dt*2.8);
+  let steer=a.x+(left?-.65:0)+(right?.65:0);p.steer+=(steer-p.steer)*Math.min(1,dt*8);
+  p.lane=Math.max(.12,Math.min(.88,p.lane+p.steer*dt*.48*(.7+p.speed/5)));
+  p.distance=Math.min(FINISH,p.distance+p.speed*dt*15);
+  $("stats"+(i+1)).textContent=Math.floor(p.distance)+" m · "+Math.round(p.speed*18)+" km/h";
+ });
+ if(players.some(p=>p.distance>=FINISH)){
+  finished=true;running=false;
+  let result;
+  if(mode==="bot")result=players[0].distance>=FINISH?"🏆 YOU BEAT THE BOT!":"🤖 THE BOT WINS!";
+  else result=Math.abs(players[0].distance-players[1].distance)<1?"IT'S A DRAW!":players[0].distance>players[1].distance?"🔴 PLAYER 1 WINS!":"🔵 PLAYER 2 WINS!";
+  showToast(result+" 🏁")
+ }
+}
+function showToast(t){$("toast").textContent=t;$("toast").style.display="block"}
+function frame(t){const dt=Math.min((t-last)/1000||0,.04);last=t;update(dt);if($("game").classList.contains("active")){draw(0);if(mode==="friend")draw(1);else{const c=ctx[1],w=canvases[1].clientWidth,h=canvases[1].clientHeight;c.clearRect(0,0,w,h);c.fillStyle="#102b43";c.fillRect(0,0,w,h);c.fillStyle="#fff";c.textAlign="center";c.font="bold 17px Arial";c.fillText("BOT RACE · "+difficulty.toUpperCase(),w/2,h*.42);c.font="13px Arial";c.fillText("Your red car is racing against the computer",w/2,h*.55);c.fillText("Opponent progress: "+Math.floor(players[1].distance)+" m",w/2,h*.68)}}requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+function setupJoy(el,i){
+ const knob=el.querySelector(".knob");let pointer=null;
+ function move(e){const r=el.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=r.width*.31,len=Math.hypot(dx,dy),s=len>max?max/len:1,x=dx*s,y=dy*s;input[i].x=x/max;input[i].y=y/max;knob.style.transform=`translate(${x}px,${y}px)`}
+ function reset(){pointer=null;input[i].x=0;input[i].y=0;knob.style.transform="translate(0,0)"}
+ el.addEventListener("pointerdown",e=>{e.preventDefault();if(pointer!==null)return;pointer=e.pointerId;el.setPointerCapture(e.pointerId);move(e)});
+ el.addEventListener("pointermove",e=>{if(pointer===e.pointerId)move(e)});
+ ["pointerup","pointercancel","lostpointercapture"].forEach(type=>el.addEventListener(type,()=>{if(pointer!==null)reset()}))
+}
+setupJoy($("joy1"),0);setupJoy($("joy2"),1);
+document.querySelectorAll("[data-a]").forEach(b=>{const i=+b.dataset.p,a=b.dataset.a;b.addEventListener("pointerdown",e=>{e.preventDefault();b.setPointerCapture(e.pointerId);input[i][a]=true});["pointerup","pointercancel","lostpointercapture"].forEach(type=>b.addEventListener(type,()=>input[i][a]=false))});
+window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();keys[k]=true});
+window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+window.addEventListener("blur",()=>{Object.keys(keys).forEach(k=>keys[k]=false);input.forEach(a=>{a.nitro=false;a.brake=false})});
+function startGame(which,level){
+ mode=which;if(level)difficulty=level;
+ players.forEach((p,i)=>{p.distance=0;p.speed=0;p.lane=i===0?.34:.66;p.steer=0;p.fuel=100});
+ input.forEach(a=>{a.x=0;a.y=0;a.nitro=false;a.brake=false});
+ $("tag1").textContent="PLAYER 1 · RED";
+ $("tag2").textContent=mode==="bot"?"BOT · "+difficulty.toUpperCase():"PLAYER 2 · BLUE";
+ $("view2").style.display=mode==="bot"?"none":"block";
+ $("splitDivider").style.display=mode==="bot"?"none":"block";
+ $("joy2").style.display=mode==="bot"?"none":"flex";
+ $("act2").style.display=mode==="bot"?"none":"flex";
+ $("views").style.flexDirection="column";
+ $("gameFooter").style.display="flex";
+ showScreen("game");$("toast").style.display="none";finished=false;running=true;last=performance.now();
+ requestAnimationFrame(()=>resize())
+}
+function backHome(){running=false;showScreen("home");$("gameFooter").style.display="none"}
+$("howBtn").onclick=()=>{showScreen("tutorial");drawTutorial()};
+$("botBtn").onclick=()=>{showScreen("difficulty")};
+$("friendBtn").onclick=()=>startGame("friend");
+$("tutorialBot").onclick=()=>showScreen("difficulty");
+$("tutorialFriend").onclick=()=>startGame("friend");
+document.querySelectorAll("[data-home]").forEach(b=>b.onclick=backHome);
+document.querySelectorAll("[data-difficulty]").forEach(b=>b.onclick=()=>startGame("bot",b.dataset.difficulty));
+$("restart").onclick=()=>startGame(mode,difficulty);
+$("exit").onclick=backHome;
+function drawTutorial(){const c=$("botCanvas").getContext("2d"),w=500,h=190;c.clearRect(0,0,w,h);c.fillStyle="#176b39";c.fillRect(0,0,w,h);c.fillStyle="#30343a";c.fillRect(100,0,300,h);c.fillStyle="#f4e6a1";c.setLineDash([22,18]);c.lineWidth=4;c.beginPath();c.moveTo(250,0);c.lineTo(250,h);c.stroke();c.setLineDash([]);function mini(x,y,color){c.fillStyle="#090d15";c.fillRect(x-13,y-20,26,42);c.fillStyle=color;c.fillRect(x-10,y-19,20,38);c.fillStyle="#a8e7f5";c.fillRect(x-7,y-10,14,9)}mini(205,95,"#f23838");mini(295,95,"#238cf0")}
+$("difficultyNote").textContent="Easy: relaxed opponent · Medium: balanced · Hard: faster opponent.";
+})();
+</script>
+</body>
+</html>
